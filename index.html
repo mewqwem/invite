@@ -7,12 +7,6 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
     <title>Запрошення для Олі 🎰</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:wght@600;700;900&family=Manrope:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
     <style>
       :root {
@@ -37,13 +31,11 @@
       }
       body {
         min-height: 100vh;
-        /* background:
-          radial-gradient(ellipse at 50% -10%, #2c2d30 0%, transparent 55%),
-          radial-gradient(ellipse at 10% 100%, #1b1c1f 0%, transparent 50%),
-          var(--bg-deep); */
         background-image: url("image.jpg");
         background-size: cover;
-        font-family: "Manrope", sans-serif;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
         color: var(--cream);
         display: flex;
         flex-direction: column;
@@ -92,7 +84,9 @@
       }
 
       h1.title {
-        font-family: "Playfair Display", serif;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
         font-weight: 900;
         font-size: clamp(26px, 6vw, 44px);
         text-align: center;
@@ -124,7 +118,6 @@
         z-index: 1;
       }
 
-      /* ---------- SLOT MACHINE ---------- */
       .machine-wrap {
         position: relative;
         z-index: 1;
@@ -281,13 +274,14 @@
       .machine-label {
         text-align: center;
         margin-top: 14px;
-        font-family: "Bebas Neue", cursive;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
         letter-spacing: 0.15em;
         color: var(--gold-bright);
         font-size: 15px;
       }
 
-      /* ---------- FAIL EMOTE (video popup like Clash Royale emote) ---------- */
       .fail-emote {
         position: fixed;
         left: 50%;
@@ -358,7 +352,6 @@
         display: flex;
       }
 
-      /* ---------- TICKET ---------- */
       .ticket-stage {
         z-index: 1;
         display: none;
@@ -397,13 +390,17 @@
           inset 0 0 0 1px rgba(255, 255, 255, 0.6);
       }
       .ticket-eyebrow {
-        font-family: "Bebas Neue", cursive;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
         letter-spacing: 0.2em;
         font-size: 13px;
         color: #6b6f78;
       }
       .ticket-title {
-        font-family: "Playfair Display", serif;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
         font-weight: 900;
         font-size: 26px;
         margin: 2px 0 14px;
@@ -491,7 +488,6 @@
         text-align: center;
       }
 
-      /* ---------- WIDE SCREEN (desktop) ---------- */
       @media (min-width: 860px) {
         .ticket {
           display: grid;
@@ -560,12 +556,10 @@
       </div>
     </div>
 
-    <!-- Спливаюче відео-емоція при невдалій спробі (стиль "емоут" як в Clash Royale) -->
     <div class="fail-emote-backdrop" id="failEmoteBackdrop"></div>
     <div class="fail-emote" id="failEmote">
       <div class="fail-emote-bubble">
         <video id="failVideo" playsinline webkit-playsinline preload="auto">
-          <!-- ЗАМІНИ ЦЕ ПОСИЛАННЯ НА СВОЄ ВІДЕО ↓↓↓ -->
           <source src="fail-emote.mp4" type="video/mp4" />
         </video>
         <div class="fail-emote-mute" id="failEmoteMute">🔇</div>
@@ -605,21 +599,21 @@
     </div>
 
     <script>
-      // ---------- ЗВУКИ (встав свої шляхи/посилання нижче) ----------
-      const SPIN_SOUND_SRC = "spin-sound.mp3"; // звук поки крутяться барабани (підігнаний під ~2.35с спіна)
-      const WIN_SOUND_SRC = "win-sound.mp3"; // звук при виграші (джекпоті)
+      // ---------- SOUNDS (insert your paths/links below) ----------
+      const SPIN_SOUND_SRC = "spin-sound.mp3"; // Sound while reels are spinning (adjusted to ~2.35s spin duration)
+      const WIN_SOUND_SRC = "win-sound.mp3"; // Sound on win (jackpot)
 
       const spinSound = new Audio(SPIN_SOUND_SRC);
-      spinSound.loop = false; // звук вже підрізаний точно під тривалість спіна
+      spinSound.loop = false; // Sound is already cut perfectly to the spin duration
       spinSound.preload = "auto";
 
       const winSound = new Audio(WIN_SOUND_SRC);
       winSound.preload = "auto";
 
-      // Явно змушуємо браузер почати тягнути аудіо/відео заздалегідь,
-      // а не в момент першого відтворення (інакше на мобільних буде лаг
-      // на першій невдалій спробі, бо саме тоді браузер вперше піде
-      // качати gif/відео і звук).
+      // Explicitly force the browser to preload audio/video in advance,
+      // rather than at the moment of first playback (otherwise there will be lag on mobile
+      // on the first failed attempt, because that's when the browser will first
+      // download the video and sound).
       function preloadFailAssets() {
         spinSound.load();
         winSound.load();
@@ -630,9 +624,10 @@
         }
       }
       window.addEventListener("load", preloadFailAssets);
-      // деякі мобільні браузери не почнуть якісно тягнути медіа, поки не
-      // було жодної взаємодії користувача зі сторінкою — тож дублюємо
-      // "розігрів" на перший тап/клік будь-де на сторінці.
+
+      // Some mobile browsers won't start properly downloading media until
+      // there has been user interaction with the page - so we duplicate
+      // the "warmup" on the first tap/click anywhere on the page.
       document.addEventListener("pointerdown", preloadFailAssets, {
         once: true,
         passive: true,
@@ -643,7 +638,7 @@
       const WINNING_SYMBOL = "🍒";
       const REPEATS = 12;
 
-      // how many pulls before the guaranteed jackpot (2-4)
+      // How many pulls before the guaranteed jackpot (2-4)
       const winThreshold = Math.floor(Math.random() * 3) + 2; // 2,3, or 4
       let attempt = 0;
       let animating = false;
@@ -669,7 +664,7 @@
       }
 
       function pickNearMissSymbols() {
-        // two reels share a random (non-cherry) symbol, third reel differs -> "so close" feel
+        // Two reels share a random (non-cherry) symbol, third reel differs -> "so close" feel
         const pool = SYMBOLS.filter((s) => s !== WINNING_SYMBOL);
         const pair = pool[Math.floor(Math.random() * pool.length)];
         let other = pool[Math.floor(Math.random() * pool.length)];
@@ -794,7 +789,7 @@
       function hideFailEmote() {
         failEmote.classList.remove("show");
         failEmoteBackdrop.classList.remove("show");
-        // give the CSS transition time to finish before pausing/resetting
+        // Give the CSS transition time to finish before pausing/resetting
         setTimeout(() => {
           if (!failEmote.classList.contains("show")) {
             failVideo.pause();
@@ -824,7 +819,7 @@
           });
         }
 
-        // hide the emote a little after the video ends, or after a hard cap
+        // Hide the emote a little after the video ends, or after a hard cap
         // in case 'ended' doesn't fire (e.g. very short/looping clip)
         failVideo.onended = () => hideFailEmote();
         failEmoteTimer = setTimeout(hideFailEmote, 4000);
@@ -836,7 +831,7 @@
         failEmoteMute.classList.remove("visible");
       });
 
-      // tapping the bubble itself, or the dim backdrop, dismisses it early
+      // Tapping the bubble itself, or the dim backdrop, dismisses it early
       failEmote.addEventListener("click", (e) => {
         if (e.target === failEmoteMute) return;
         hideFailEmote();
@@ -865,7 +860,7 @@
       });
 
       // ---------- SCRATCH CARD ----------
-      // ЗАМІНИ ЦЕ ПОСИЛАННЯ НА СВОЄ ↓↓↓
+      // REPLACE THIS LINK WITH YOURS ↓↓↓
       document.getElementById("tgLink").href = "https://t.me/+xE0KjbSrfZhjOTEy";
 
       let scratchInited = false;
@@ -898,7 +893,8 @@
           ctx.fillStyle = g;
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.fillStyle = "#5a5f6b";
-          ctx.font = "700 14px Manrope, sans-serif";
+          ctx.font =
+            "700 14px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText("🪙 ЗІТРИ МЕНЕ", canvas.width / 2, canvas.height / 2);
@@ -906,7 +902,7 @@
 
         size();
         window.addEventListener("resize", size);
-        // extra safety net: re-measure whenever the wrap's actual box changes
+        // Extra safety net: re-measure whenever the wrap's actual box changes
         // (covers the pop-in animation, font loading reflows, orientation change)
         if (typeof ResizeObserver !== "undefined") {
           new ResizeObserver(size).observe(wrap);
