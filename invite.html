@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Запрошення для Олі 🎰</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:wght@600;700;900&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+    <style>
+      :root {
+        --bg-deep: #0a0a0c;
+        --bg-deep2: #18181b;
+        --gold: #b8bcc4;
+        --gold-bright: #f0f2f5;
+        --magenta: #7d818c;
+        --silver-1: #eef0f3;
+        --silver-2: #c9ccd1;
+        --silver-3: #9aa0aa;
+        --ink: #241a2e;
+        --cream: #fbf3e3;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        min-height: 100vh;
+        /* background:
+          radial-gradient(ellipse at 50% -10%, #2c2d30 0%, transparent 55%),
+          radial-gradient(ellipse at 10% 100%, #1b1c1f 0%, transparent 50%),
+          var(--bg-deep); */
+        background-image: url("/image.jpg");
+        background-size: cover;
+        font-family: "Manrope", sans-serif;
+        color: var(--cream);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 16px;
+        overflow-x: hidden;
+        position: relative;
+      }
+      .bulbs {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.4;
+        background:
+          radial-gradient(
+            ellipse 70% 38% at 15% -5%,
+            rgba(232, 236, 245, 0.45),
+            transparent 62%
+          ),
+          radial-gradient(
+            ellipse 60% 32% at 55% 8%,
+            rgba(190, 200, 218, 0.35),
+            transparent 60%
+          ),
+          radial-gradient(
+            ellipse 65% 34% at 88% -8%,
+            rgba(245, 247, 250, 0.4),
+            transparent 62%
+          );
+        filter: blur(50px);
+        mix-blend-mode: screen;
+        animation: aurora-drift 14s ease-in-out infinite alternate;
+      }
+      @keyframes aurora-drift {
+        0% {
+          transform: translate3d(-3%, 0, 0) scaleY(1);
+        }
+        50% {
+          transform: translate3d(3%, 2%, 0) scaleY(1.1);
+        }
+        100% {
+          transform: translate3d(-2%, -1%, 0) scaleY(0.92);
+        }
+      }
+
+      h1.title {
+        font-family: "Playfair Display", serif;
+        font-weight: 900;
+        font-size: clamp(26px, 6vw, 44px);
+        text-align: center;
+        margin: 0 0 20px;
+        background: linear-gradient(
+          90deg,
+          var(--gold-bright),
+          var(--magenta),
+          var(--gold-bright)
+        );
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: shine 4s linear infinite;
+        z-index: 1;
+      }
+      @keyframes shine {
+        to {
+          background-position: 200% center;
+        }
+      }
+      p.subtitle {
+        font-size: 15px;
+        color: var(--silver-3);
+        text-align: center;
+        margin: 0 0 28px;
+        letter-spacing: 0.02em;
+        z-index: 1;
+      }
+
+      /* ---------- SLOT MACHINE ---------- */
+      .machine-wrap {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        width: min(94vw, 460px);
+      }
+      .machine {
+        background: linear-gradient(160deg, #2c2d31, #1b1c1f 60%, #0e0e10);
+        border: 3px solid var(--gold);
+        border-radius: 26px;
+        padding: 20px 16px 22px;
+        box-shadow:
+          0 0 0 6px #120b1a,
+          0 20px 50px rgba(0, 0, 0, 0.55),
+          inset 0 2px 10px rgba(255, 255, 255, 0.08);
+        flex: 1 1 auto;
+        min-width: 0;
+        position: relative;
+      }
+      .marquee {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 14px;
+      }
+      .marquee span {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--gold-bright);
+        box-shadow: 0 0 8px 2px var(--gold-bright);
+        animation: blink 1.2s infinite alternate;
+      }
+      .marquee span:nth-child(odd) {
+        animation-delay: 0.4s;
+      }
+      @keyframes blink {
+        from {
+          opacity: 0.25;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      .reels {
+        display: flex;
+        gap: 3%;
+        background: #111214;
+        border-radius: 14px;
+        padding: 10px;
+        box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.7);
+        width: 100%;
+      }
+      .reel-window {
+        flex: 1 1 0;
+        min-width: 0;
+        aspect-ratio: 4 / 5;
+        overflow: hidden;
+        border-radius: 10px;
+        background: linear-gradient(180deg, #fff8e8, #ffe9b8);
+        position: relative;
+        box-shadow: inset 0 0 0 2px var(--gold);
+      }
+      .reel-window::before,
+      .reel-window::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 20%;
+        z-index: 2;
+        pointer-events: none;
+      }
+      .reel-window::before {
+        top: 0;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent);
+      }
+      .reel-window::after {
+        bottom: 0;
+        background: linear-gradient(0deg, rgba(0, 0, 0, 0.35), transparent);
+      }
+      .reel-strip {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        will-change: transform;
+      }
+      .reel-strip .sym {
+        height: var(--reel-h, 78px);
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: clamp(28px, 8vw, 44px);
+        line-height: 1;
+      }
+      .reel-strip.spinning {
+        animation: spin 0.28s linear infinite;
+      }
+      @keyframes spin {
+        from {
+          transform: translateY(0);
+        }
+        to {
+          transform: translateY(calc(var(--reel-h, 78px) * -5));
+        }
+      }
+
+      .lever-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        z-index: 1;
+        flex: 0 0 auto;
+      }
+      .lever-track {
+        width: 18px;
+        height: 150px;
+        border-radius: 10px;
+        background: linear-gradient(180deg, #0a0a0c, #1e1f22);
+        box-shadow:
+          inset 0 0 8px rgba(0, 0, 0, 0.7),
+          0 0 0 3px var(--gold);
+        position: relative;
+      }
+      .lever-ball {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        transform: translate(-50%, 0);
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 35% 30%,
+          #f4f5f7,
+          var(--magenta) 60%,
+          #4a4d55
+        );
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        cursor: pointer;
+        transition: top 0.12s ease;
+      }
+      .lever-hint {
+        font-size: 11px;
+        color: var(--gold-bright);
+        margin-top: 10px;
+        text-align: center;
+        max-width: 80px;
+      }
+
+      .machine-label {
+        text-align: center;
+        margin-top: 14px;
+        font-family: "Bebas Neue", cursive;
+        letter-spacing: 0.15em;
+        color: var(--gold-bright);
+        font-size: 15px;
+      }
+
+      /* ---------- FAIL EMOTE (video popup like Clash Royale emote) ---------- */
+      .fail-emote {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%) scale(0.7);
+        width: min(64vw, 240px);
+        aspect-ratio: 1 / 1;
+        z-index: 50;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 0.25s ease,
+          transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+      }
+      .fail-emote.show {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+        pointer-events: auto;
+      }
+      .fail-emote-bubble {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        border-radius: 22px;
+        overflow: hidden;
+        background: #111214;
+        box-shadow:
+          0 0 0 4px var(--gold),
+          0 0 0 7px #120b1a,
+          0 18px 40px rgba(0, 0, 0, 0.55);
+      }
+      .fail-emote-bubble video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .fail-emote-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 49;
+        background: rgba(6, 6, 8, 0.55);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease;
+      }
+      .fail-emote-backdrop.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .fail-emote-mute {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: rgba(10, 10, 12, 0.55);
+        color: #fff;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        cursor: pointer;
+        z-index: 2;
+      }
+      .fail-emote-mute.visible {
+        display: flex;
+      }
+
+      /* ---------- TICKET ---------- */
+      .ticket-stage {
+        z-index: 1;
+        display: none;
+        margin-top: 34px;
+        width: min(94vw, 620px);
+        animation: pop-in 0.55s cubic-bezier(0.2, 1.4, 0.4, 1);
+      }
+      .ticket-stage.show {
+        display: block;
+      }
+      @keyframes pop-in {
+        from {
+          opacity: 0;
+          transform: scale(0.6) rotate(-6deg);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) rotate(0);
+        }
+      }
+      .ticket {
+        width: 100%;
+        background: linear-gradient(
+          115deg,
+          var(--silver-1) 0%,
+          var(--silver-2) 45%,
+          var(--silver-1) 55%,
+          var(--silver-2) 100%
+        );
+        border-radius: 18px;
+        padding: 22px 22px 20px;
+        color: var(--ink);
+        position: relative;
+        box-shadow:
+          0 25px 60px rgba(0, 0, 0, 0.55),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+      }
+      .ticket-eyebrow {
+        font-family: "Bebas Neue", cursive;
+        letter-spacing: 0.2em;
+        font-size: 13px;
+        color: #6b6f78;
+      }
+      .ticket-title {
+        font-family: "Playfair Display", serif;
+        font-weight: 900;
+        font-size: 26px;
+        margin: 2px 0 14px;
+        color: #241a2e;
+      }
+      .ticket-rows {
+        position: relative;
+      }
+      .ticket-rows::before {
+        content: "";
+        position: absolute;
+        left: -22px;
+        right: -22px;
+        top: -8px;
+        height: 0;
+        border-top: 2.5px dashed rgba(36, 26, 46, 0.3);
+      }
+      .ticket-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        padding: 8px 0;
+        border-bottom: 1px dotted rgba(36, 26, 46, 0.2);
+      }
+      .ticket-row b {
+        font-weight: 700;
+      }
+      .ticket-row span.val {
+        font-weight: 600;
+        text-align: right;
+      }
+      .ticket-lower {
+        margin-top: 20px;
+      }
+      .ticket-note {
+        font-size: 12px;
+        color: #6b6470;
+        margin-bottom: 10px;
+        letter-spacing: 0.02em;
+        text-align: center;
+      }
+
+      .scratch-wrap {
+        position: relative;
+        width: 100%;
+        height: 70px;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      }
+      .scratch-reveal {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+      }
+      .go-btn {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        text-decoration: none;
+        background: linear-gradient(90deg, #3ba3e0, #2b6fce);
+        color: #fff;
+        font-weight: 700;
+        font-size: 15px;
+        border-radius: 12px;
+        box-shadow: 0 6px 16px rgba(43, 111, 206, 0.45);
+      }
+      .scratch-canvas {
+        position: absolute;
+        inset: 0;
+        touch-action: none;
+        cursor: grab;
+        display: block;
+      }
+
+      footer {
+        margin-top: 26px;
+        font-size: 11px;
+        color: #5f5a6e;
+        z-index: 1;
+        text-align: center;
+      }
+
+      /* ---------- WIDE SCREEN (desktop) ---------- */
+      @media (min-width: 860px) {
+        .ticket {
+          display: grid;
+          grid-template-columns: 1.1fr 1.4fr;
+          grid-template-areas:
+            "eyebrow eyebrow"
+            "title   rows"
+            "scratch scratch";
+          column-gap: 32px;
+          padding: 30px 36px 26px;
+        }
+        .ticket-eyebrow {
+          grid-area: eyebrow;
+        }
+        .ticket-title {
+          grid-area: title;
+          align-self: center;
+          font-size: 30px;
+          padding-right: 12px;
+          border-right: 2px dashed rgba(36, 26, 46, 0.25);
+        }
+        .ticket-rows {
+          grid-area: rows;
+          align-self: center;
+        }
+        .ticket-rows::before {
+          display: none;
+        }
+        .ticket-lower {
+          grid-area: scratch;
+          margin-top: 22px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bulbs"></div>
+
+    <h1 class="title">Джекпот запрошень</h1>
+
+    <div class="machine-wrap">
+      <div class="machine">
+        <div class="marquee">
+          <span></span><span></span><span></span><span></span><span></span
+          ><span></span>
+        </div>
+        <div class="reels" id="reels">
+          <div class="reel-window">
+            <div class="reel-strip" id="reel1"></div>
+          </div>
+          <div class="reel-window">
+            <div class="reel-strip" id="reel2"></div>
+          </div>
+          <div class="reel-window">
+            <div class="reel-strip" id="reel3"></div>
+          </div>
+        </div>
+        <div class="machine-label">Тягни важіль →</div>
+      </div>
+      <div class="lever-col">
+        <div class="lever-track">
+          <div class="lever-ball" id="lever"></div>
+        </div>
+        <div class="lever-hint">потягни вниз</div>
+      </div>
+    </div>
+
+    <!-- Спливаюче відео-емоція при невдалій спробі (стиль "емоут" як в Clash Royale) -->
+    <div class="fail-emote-backdrop" id="failEmoteBackdrop"></div>
+    <div class="fail-emote" id="failEmote">
+      <div class="fail-emote-bubble">
+        <video id="failVideo" playsinline webkit-playsinline preload="auto">
+          <!-- ЗАМІНИ ЦЕ ПОСИЛАННЯ НА СВОЄ ВІДЕО ↓↓↓ -->
+          <source src="fail-emote.mp4" type="video/mp4" />
+        </video>
+        <div class="fail-emote-mute" id="failEmoteMute">🔇</div>
+      </div>
+    </div>
+
+    <div class="ticket-stage" id="ticketStage">
+      <div class="ticket">
+        <div class="ticket-eyebrow">VIP • ЗАПРОШЕННЯ</div>
+        <div class="ticket-title">День народження Олі</div>
+
+        <div class="ticket-rows">
+          <div class="ticket-row">
+            <b>Дата</b><span class="val">26.07.2026</span>
+          </div>
+          <div class="ticket-row"><b>Час</b><span class="val">16:00</span></div>
+          <div class="ticket-row">
+            <b>Місто</b><span class="val">Закопане</span>
+          </div>
+          <div class="ticket-row">
+            <b>Місце</b><span class="val">«Апупенна хата»</span>
+          </div>
+        </div>
+
+        <div class="ticket-lower">
+          <div class="ticket-note">
+            Зітри монетку, щоб знайти вхід до компанії 👇
+          </div>
+          <div class="scratch-wrap">
+            <div class="scratch-reveal">
+              <a href="#" id="tgLink" class="go-btn">🎉 Приєднатися до групи</a>
+            </div>
+            <canvas class="scratch-canvas" id="scratchCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ---------- ЗВУКИ (встав свої шляхи/посилання нижче) ----------
+      const SPIN_SOUND_SRC = "spin-sound.mp3"; // звук поки крутяться барабани (підігнаний під ~2.35с спіна)
+      const WIN_SOUND_SRC = "win-sound.mp3"; // звук при виграші (джекпоті)
+
+      const spinSound = new Audio(SPIN_SOUND_SRC);
+      spinSound.loop = false; // звук вже підрізаний точно під тривалість спіна
+
+      const winSound = new Audio(WIN_SOUND_SRC);
+
+      // ---------- SLOT MACHINE ----------
+      const SYMBOLS = ["🍒", "⭐", "🍋", "💎", "🔔", "🍇", "7️⃣"];
+      const WINNING_SYMBOL = "🍒";
+      const REPEATS = 12;
+
+      // how many pulls before the guaranteed jackpot (2-4)
+      const winThreshold = Math.floor(Math.random() * 3) + 2; // 2,3, or 4
+      let attempt = 0;
+      let animating = false;
+      let won = false;
+
+      function reelItemHeight(el) {
+        return el.parentElement.clientHeight; // reel-window height == one symbol height
+      }
+
+      function buildStrip(el, finalSymbol) {
+        el.innerHTML = "";
+        const seq = [];
+        for (let i = 0; i < REPEATS; i++) {
+          seq.push(SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]);
+        }
+        seq.push(finalSymbol);
+        seq.forEach((s) => {
+          const d = document.createElement("div");
+          d.className = "sym";
+          d.textContent = s;
+          el.appendChild(d);
+        });
+      }
+
+      function pickNearMissSymbols() {
+        // two reels share a random (non-cherry) symbol, third reel differs -> "so close" feel
+        const pool = SYMBOLS.filter((s) => s !== WINNING_SYMBOL);
+        const pair = pool[Math.floor(Math.random() * pool.length)];
+        let other = pool[Math.floor(Math.random() * pool.length)];
+        if (other === pair) {
+          other = pool[(pool.indexOf(pair) + 1) % pool.length];
+        }
+        const slotForOdd = Math.floor(Math.random() * 3);
+        const result = [pair, pair, pair];
+        result[slotForOdd] = other;
+        return result;
+      }
+
+      function pullLever() {
+        if (animating || won) return;
+        animating = true;
+        attempt++;
+
+        const lever = document.getElementById("lever");
+        lever.style.top = "110px";
+        setTimeout(() => {
+          lever.style.top = "0px";
+        }, 260);
+
+        const isWin = attempt >= winThreshold;
+        const finals = isWin
+          ? [WINNING_SYMBOL, WINNING_SYMBOL, WINNING_SYMBOL]
+          : pickNearMissSymbols();
+
+        const reels = ["reel1", "reel2", "reel3"].map((id) =>
+          document.getElementById(id),
+        );
+        spinSound.currentTime = 0;
+        spinSound.play().catch(() => {});
+        reels.forEach((r, i) => {
+          r.style.setProperty("--reel-h", reelItemHeight(r) + "px");
+          r.style.transition = "none";
+          buildStrip(r, finals[i]);
+          r.style.transform = "translateY(0)";
+          r.classList.add("spinning");
+        });
+
+        const stopDelays = [850, 1300, 1800];
+        reels.forEach((r, i) => {
+          setTimeout(() => {
+            r.classList.remove("spinning");
+            const h = reelItemHeight(r);
+            const finalIndex = r.children.length - 1;
+            r.style.transition = "transform .5s cubic-bezier(.15,.9,.3,1.15)";
+            r.style.transform = `translateY(-${finalIndex * h}px)`;
+            if (i === reels.length - 1) {
+              setTimeout(() => {
+                animating = false;
+                spinSound.pause();
+                spinSound.currentTime = 0;
+                if (isWin) {
+                  won = true;
+                  showJackpot();
+                } else {
+                  showFailEmote();
+                }
+              }, 550);
+            }
+          }, stopDelays[i]);
+        });
+      }
+
+      const lever = document.getElementById("lever");
+      lever.addEventListener("click", pullLever);
+      lever.addEventListener(
+        "touchstart",
+        (e) => {
+          e.preventDefault();
+          pullLever();
+        },
+        { passive: false },
+      );
+
+      function showJackpot() {
+        winSound.currentTime = 0;
+        winSound.play().catch(() => {});
+        if (typeof confetti === "function") {
+          confetti({
+            particleCount: 120,
+            spread: 80,
+            origin: { y: 0.5 },
+            colors: ["#e8b64c", "#ff4fa3", "#ffffff"],
+          });
+          setTimeout(
+            () =>
+              confetti({
+                particleCount: 80,
+                angle: 60,
+                spread: 70,
+                origin: { x: 0 },
+              }),
+            200,
+          );
+          setTimeout(
+            () =>
+              confetti({
+                particleCount: 80,
+                angle: 120,
+                spread: 70,
+                origin: { x: 1 },
+              }),
+            350,
+          );
+        }
+        const stage = document.getElementById("ticketStage");
+        stage.classList.add("show");
+        stage.scrollIntoView({ behavior: "smooth", block: "center" });
+        initScratch();
+      }
+
+      // ---------- FAIL EMOTE (video popup with sound) ----------
+      const failEmote = document.getElementById("failEmote");
+      const failEmoteBackdrop = document.getElementById("failEmoteBackdrop");
+      const failVideo = document.getElementById("failVideo");
+      const failEmoteMute = document.getElementById("failEmoteMute");
+      let failEmoteTimer = null;
+
+      function hideFailEmote() {
+        failEmote.classList.remove("show");
+        failEmoteBackdrop.classList.remove("show");
+        // give the CSS transition time to finish before pausing/resetting
+        setTimeout(() => {
+          if (!failEmote.classList.contains("show")) {
+            failVideo.pause();
+            failVideo.currentTime = 0;
+          }
+        }, 300);
+      }
+
+      function showFailEmote() {
+        if (failEmoteTimer) clearTimeout(failEmoteTimer);
+
+        failVideo.currentTime = 0;
+        failVideo.muted = false;
+        failEmoteMute.classList.remove("visible");
+        failEmote.classList.add("show");
+        failEmoteBackdrop.classList.add("show");
+
+        const playPromise = failVideo.play();
+        if (playPromise && typeof playPromise.then === "function") {
+          playPromise.catch(() => {
+            // Autoplay-with-sound was blocked by the browser (rare, since this
+            // fires from a real tap/click on the lever). Fall back to a muted
+            // autoplay + a small tap-to-unmute icon so the emote still shows.
+            failVideo.muted = true;
+            failEmoteMute.classList.add("visible");
+            failVideo.play().catch(() => {});
+          });
+        }
+
+        // hide the emote a little after the video ends, or after a hard cap
+        // in case 'ended' doesn't fire (e.g. very short/looping clip)
+        failVideo.onended = () => hideFailEmote();
+        failEmoteTimer = setTimeout(hideFailEmote, 4000);
+      }
+
+      failEmoteMute.addEventListener("click", () => {
+        failVideo.muted = false;
+        failVideo.play().catch(() => {});
+        failEmoteMute.classList.remove("visible");
+      });
+
+      // tapping the bubble itself, or the dim backdrop, dismisses it early
+      failEmote.addEventListener("click", (e) => {
+        if (e.target === failEmoteMute) return;
+        hideFailEmote();
+      });
+      failEmoteBackdrop.addEventListener("click", hideFailEmote);
+
+      function initReelsIdle() {
+        ["reel1", "reel2", "reel3"].forEach((id) => {
+          const el = document.getElementById(id);
+          el.style.setProperty("--reel-h", reelItemHeight(el) + "px");
+          buildStrip(el, SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]);
+        });
+      }
+      window.addEventListener("load", initReelsIdle);
+      window.addEventListener("resize", () => {
+        if (!animating) {
+          ["reel1", "reel2", "reel3"].forEach((id) => {
+            document
+              .getElementById(id)
+              .style.setProperty(
+                "--reel-h",
+                reelItemHeight(document.getElementById(id)) + "px",
+              );
+          });
+        }
+      });
+
+      // ---------- SCRATCH CARD ----------
+      // ЗАМІНИ ЦЕ ПОСИЛАННЯ НА СВОЄ ↓↓↓
+      document.getElementById("tgLink").href = "https://t.me/+xE0KjbSrfZhjOTEy";
+
+      let scratchInited = false;
+      function initScratch() {
+        if (scratchInited) return;
+        scratchInited = true;
+
+        const canvas = document.getElementById("scratchCanvas");
+        const wrap = canvas.parentElement;
+        const ctx = canvas.getContext("2d");
+
+        function size() {
+          // clientWidth/clientHeight are layout-box based and, unlike
+          // getBoundingClientRect(), are NOT affected by the CSS scale/rotate
+          // animation that plays while the ticket pops in — so this stays
+          // correct even if called mid-animation.
+          const w = wrap.clientWidth;
+          const h = wrap.clientHeight;
+          if (w === 0 || h === 0) return; // not laid out yet, try again next tick
+          canvas.width = w;
+          canvas.height = h;
+          paintCoating();
+        }
+
+        function paintCoating() {
+          const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+          g.addColorStop(0, "#d9dde3");
+          g.addColorStop(0.5, "#f5f7fa");
+          g.addColorStop(1, "#c3c8d1");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#5a5f6b";
+          ctx.font = "700 14px Manrope, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("🪙 ЗІТРИ МЕНЕ", canvas.width / 2, canvas.height / 2);
+        }
+
+        size();
+        window.addEventListener("resize", size);
+        // extra safety net: re-measure whenever the wrap's actual box changes
+        // (covers the pop-in animation, font loading reflows, orientation change)
+        if (typeof ResizeObserver !== "undefined") {
+          new ResizeObserver(size).observe(wrap);
+        }
+
+        let drawing = false;
+        let cleared = false;
+
+        function pos(e) {
+          const rect = canvas.getBoundingClientRect();
+          const t = e.touches ? e.touches[0] : e;
+          return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+        }
+
+        function scratch(x, y) {
+          ctx.globalCompositeOperation = "destination-out";
+          ctx.beginPath();
+          ctx.arc(x, y, 26, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        function checkCleared() {
+          if (cleared) return;
+          const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+          let transparent = 0;
+          const total = data.length / 4;
+          for (let i = 3; i < data.length; i += 4) {
+            if (data[i] === 0) transparent++;
+          }
+          if (transparent / total > 0.45) {
+            cleared = true;
+            canvas.style.transition = "opacity .4s ease";
+            canvas.style.opacity = "0";
+            setTimeout(() => canvas.remove(), 400);
+            if (typeof confetti === "function") {
+              confetti({ particleCount: 60, spread: 60, origin: { y: 0.7 } });
+            }
+          }
+        }
+
+        function start(e) {
+          drawing = true;
+          const p = pos(e);
+          scratch(p.x, p.y);
+        }
+        function move(e) {
+          if (!drawing) return;
+          e.preventDefault();
+          const p = pos(e);
+          scratch(p.x, p.y);
+          checkCleared();
+        }
+        function end() {
+          drawing = false;
+          checkCleared();
+        }
+
+        canvas.addEventListener("mousedown", start);
+        canvas.addEventListener("mousemove", move);
+        window.addEventListener("mouseup", end);
+        canvas.addEventListener("touchstart", start, { passive: true });
+        canvas.addEventListener("touchmove", move, { passive: false });
+        canvas.addEventListener("touchend", end);
+      }
+    </script>
+  </body>
+</html>
