@@ -41,7 +41,7 @@
           radial-gradient(ellipse at 50% -10%, #2c2d30 0%, transparent 55%),
           radial-gradient(ellipse at 10% 100%, #1b1c1f 0%, transparent 50%),
           var(--bg-deep); */
-        background-image: url("image.jpg");
+        background-image: url("/image.jpg");
         background-size: cover;
         font-family: "Manrope", sans-serif;
         color: var(--cream);
@@ -96,7 +96,7 @@
         font-weight: 900;
         font-size: clamp(26px, 6vw, 44px);
         text-align: center;
-        margin: 0 0 20px;
+        margin: 0 0 4px;
         background: linear-gradient(
           90deg,
           var(--gold-bright),
@@ -530,7 +530,8 @@
   <body>
     <div class="bulbs"></div>
 
-    <h1 class="title">Джекпот запрошень</h1>
+    <h1 class="title">Джекпот запрошень 🎉</h1>
+    <p class="subtitle">Потягни за важіль і дізнайся, куди тебе кличуть</p>
 
     <div class="machine-wrap">
       <div class="machine">
@@ -610,8 +611,32 @@
 
       const spinSound = new Audio(SPIN_SOUND_SRC);
       spinSound.loop = false; // звук вже підрізаний точно під тривалість спіна
+      spinSound.preload = "auto";
 
       const winSound = new Audio(WIN_SOUND_SRC);
+      winSound.preload = "auto";
+
+      // Явно змушуємо браузер почати тягнути аудіо/відео заздалегідь,
+      // а не в момент першого відтворення (інакше на мобільних буде лаг
+      // на першій невдалій спробі, бо саме тоді браузер вперше піде
+      // качати gif/відео і звук).
+      function preloadFailAssets() {
+        spinSound.load();
+        winSound.load();
+        const failVideoEl = document.getElementById("failVideo");
+        if (failVideoEl) {
+          failVideoEl.preload = "auto";
+          failVideoEl.load();
+        }
+      }
+      window.addEventListener("load", preloadFailAssets);
+      // деякі мобільні браузери не почнуть якісно тягнути медіа, поки не
+      // було жодної взаємодії користувача зі сторінкою — тож дублюємо
+      // "розігрів" на перший тап/клік будь-де на сторінці.
+      document.addEventListener("pointerdown", preloadFailAssets, {
+        once: true,
+        passive: true,
+      });
 
       // ---------- SLOT MACHINE ----------
       const SYMBOLS = ["🍒", "⭐", "🍋", "💎", "🔔", "🍇", "7️⃣"];
